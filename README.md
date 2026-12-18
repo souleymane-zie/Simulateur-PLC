@@ -2,7 +2,7 @@
 
 Simulateur web d'automates programmables industriels, en commençant par le **Siemens SIMATIC S7-1200**.
 Assemblez un CPU et ses modules d'extension, câblez des boutons, capteurs, voyants et moteurs, puis
-regardez votre programme **LADDER** s'exécuter en temps réel. Simulation **2D** aujourd'hui, **3D** demain.
+regardez votre programme **LADDER** s'exécuter en temps réel en **2D** et en **3D**.
 
 ![Atelier 2D](docs/images/simulateur-2d.png)
 
@@ -12,7 +12,8 @@ regardez votre programme **LADDER** s'exécuter en temps réel. Simulation **2D*
 - Câblage par glisser-déposer d'appareils de terrain (bouton NO/NC, commutateur, potentiomètre, voyant, moteur, indicateur)
 - Moteur LADDER : contacts, branches, comparateurs, bobines, Set/Reset, TON, TOF, CTU, MOVE
 - Mode RUN / STOP, LEDs d'état des voies, vue LADDER en ligne, table de variables
-- Exemples prêts à l'emploi : marche/arrêt moteur, feu tricolore, comptage de pièces, supervision analogique
+- **Vue 3D interactive** (bascule 2D / 3D sur le même projet) : rack S7-1200 sur rail DIN, pupitre d'appareils 3D, câbles et 5 scènes de partie opérative (convoyeur de tri, cuve analogique, portail motorisé, carrefour à feux, ascenseur 3 niveaux)
+- Exemples 2D et 3D prêts à l'emploi
 
 ## Démarrer
 

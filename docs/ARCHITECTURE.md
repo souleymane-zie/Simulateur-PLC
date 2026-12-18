@@ -17,18 +17,22 @@
 │   /simulator    atelier (?example=<id>)                          │
 ├──────────────────────────────────────────────────────────────────┤
 │ components/simulator  (React, "use client")                      │
-│   SimulatorWorkspace ─ Toolbar · Palette · WiringCanvas ·        │
-│                        LadderView · WatchTable                   │
+│   SimulatorWorkspace ─ Toolbar (2D/3D) · Palette ·               │
+│                        WiringCanvas · LadderView · WatchTable    │
 │   nodes/ModuleNode, nodes/DeviceNode (nœuds React Flow)          │
 │   useSimulationLoop  (setInterval ≈ 20 ms → store.tick(dt))      │
 ├──────────────────────────────────────────────────────────────────┤
-│ store/simulatorStore (Zustand)                                   │
-│   project (immuable) · simulator (mutable) · version (compteur)  │
+│ components/simulator3d  (Three.js / R3F, import dynamique no-SSR)│
+│   Scene3DView · PlcRack3D · FieldDevices3D · Wiring3D · HUD      │
+│   scenes/{Conveyor,Tank,Gate,Intersection,Elevator}Scene3D       │
 ├──────────────────────────────────────────────────────────────────┤
-│ lib/simulation   Simulator : appareils ⇄ câblage ⇄ CPU           │
+│ store/simulatorStore (Zustand)                                   │
+│   project (immuable) · simulator (mutable) · viewMode · version  │
+├──────────────────────────────────────────────────────────────────┤
+│ lib/simulation   Simulator + plant/ (parties opératives pures)   │
 │ lib/hardware     catalogue S7-1200 + adressage des bornes        │
 │ lib/plc          adresses, PlcMemory, Program (LADDER), PlcCpu   │
-│ lib/examples     projets prêts à l'emploi                        │
+│ lib/examples     projets prêts à l'emploi (2D et 3D)             │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,9 +58,11 @@
 
 `Simulator.step(dt)` :
 1. remet l'image des entrées à zéro puis y écrit le signal de chaque capteur câblé
-   (bouton NO/NC, commutateur, potentiomètre). Plusieurs capteurs sur la même entrée = OU ;
+   (bouton NO/NC, commutateur, potentiomètre) et celui de l'éventuelle partie opérative (`plant.writeSensors`).
+   Plusieurs capteurs sur la même entrée = OU ;
 2. exécute un cycle CPU ;
-3. les actionneurs (voyant, moteur, indicateur) lisent ensuite les sorties via `deviceOutput(id)`.
+3. les actionneurs (voyant, moteur, indicateur) lisent ensuite les sorties via `deviceOutput(id)`, et
+   `plant.step(dt, memory)` fait évoluer la physique de la partie opérative.
 
 Les entrées utilisateur (appui sur un bouton…) sont mémorisées par `setDeviceInput(id, value)`.
 
@@ -69,12 +75,14 @@ Les entrées utilisateur (appui sur un bouton…) sont mémorisées par `setDevi
 - Rendu temps réel : chaque `tick` incrémente `version` ; les composants qui affichent de l'état
   appellent `useSimulationVersion()` pour se redessiner.
 
-## Vue 3D (à venir)
+## Vue 3D
 
-Prévue avec `three` + `@react-three/fiber` + `@react-three/drei`, dans `src/components/simulator3d/`,
-chargée dynamiquement (`next/dynamic`, `ssr: false`) pour ne pas alourdir la vue 2D.
-Elle lira le même store et le même `Project` ; les scènes 3D d'exemple ajouteront au `Project` un champ optionnel
-(ex. `scene3d`) décrivant les objets de la partie opérative (convoyeur, vérin, réservoir…).
-Un **modèle de partie opérative** (`lib/simulation/plant/…`, pur TS) fera évoluer l'état physique
-(position d'un vérin, niveau d'une cuve) à partir des sorties et renverra les capteurs correspondants : il servira
-aussi bien à la 2D qu'à la 3D.
+Implémentée avec `three` + `@react-three/fiber` + `@react-three/drei` dans `src/components/simulator3d/`,
+chargée dynamiquement (`next/dynamic`, `ssr: false`) dans `SimulatorWorkspace` pour ne pas alourdir la vue 2D.
+- **Moteur physique pur (`src/lib/simulation/plant/`)** : 5 modèles (`ConveyorPlant`, `TankPlant`, `GatePlant`,
+  `IntersectionPlant`, `ElevatorPlant`) sans React ni DOM, configurés par `project.scene3d`. Ils tournent aussi
+  bien dans la vue 2D (table de variables, LADDER) qu'en 3D.
+- **Rendu 60 FPS sans re-render React** : `PlcRack3D`, `FieldDevices3D`, `Wiring3D` et les scènes 3D lisent
+  `useSimulatorStore.getState().simulator` directement dans `useFrame()`. Seul l'overlay `Scene3DHud` (hors `<Canvas>`)
+  s'abonne à `useSimulationVersion()`.
+- **Bascule 2D / 3D** : un même `Project` et un même `Simulator` restent actifs lors du passage 2D ↔ 3D (et via `?example=<id>&view=3d`).

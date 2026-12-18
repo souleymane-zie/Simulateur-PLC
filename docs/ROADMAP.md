@@ -24,17 +24,17 @@ Cocher les cases au fil de l'avancement. Chaque tâche doit arriver avec ses tes
 - [ ] Modèles de partie opérative 2D (convoyeur, vérin avec fins de course, cuve avec niveau)
 - [ ] Tests E2E Playwright sur les exemples
 
-## Phase 2 — Vue 3D
+## Phase 2 — Vue 3D ✅
 
-- [ ] Intégrer `three` / `@react-three/fiber` / `@react-three/drei` (chargement dynamique, sans SSR)
-- [ ] Rendu 3D du rack S7-1200 (CPU + SM) avec LEDs d'état synchronisées
-- [ ] Bascule 2D / 3D dans l'atelier (même projet, même simulation)
-- [ ] Scènes d'exemple 3D prêtes à l'emploi :
-  - [ ] Convoyeur avec détection de pièces et tri
-  - [ ] Remplissage / vidange de cuve (niveau analogique)
-  - [ ] Porte de garage / portail (fins de course, sécurité)
-  - [ ] Feu tricolore de carrefour
-  - [ ] Ascenseur 3 niveaux
+- [x] Intégrer `three` / `@react-three/fiber` / `@react-three/drei` (chargement dynamique, sans SSR)
+- [x] Rendu 3D du rack S7-1200 (CPU + SM) avec LEDs d'état synchronisées
+- [x] Bascule 2D / 3D dans l'atelier (même projet, même simulation)
+- [x] Scènes d'exemple 3D prêtes à l'emploi :
+  - [x] Convoyeur avec détection de pièces et tri
+  - [x] Remplissage / vidange de cuve (niveau analogique)
+  - [x] Porte de garage / portail (fins de course, sécurité)
+  - [x] Feu tricolore de carrefour
+  - [x] Ascenseur 3 niveaux
 
 ## Phase 3 — Extensions
 

@@ -15,19 +15,25 @@ import { Simulator, type DeviceInputValue } from "@/lib/simulation/simulator";
  * - `simulator` contient l'état d'exécution (mémoire CPU, tempos…) ; il est mutable
  *   et avance à chaque `tick`. `version` est incrémenté pour déclencher le rendu.
  */
+export type ViewMode = "2d" | "3d";
+
 interface SimulatorState {
   project: Project;
   simulator: Simulator;
   version: number;
   error: string | null;
+  viewMode: ViewMode;
 
   loadProject: (project: Project) => void;
   loadExample: (id: string) => void;
   newProject: () => void;
+  setViewMode: (mode: ViewMode) => void;
 
   run: () => void;
   stop: () => void;
   resetCpu: () => void;
+  resetPlant: () => void;
+  triggerPlantAction: (action: string) => void;
   tick: (dtMs: number) => void;
 
   setDeviceInput: (deviceId: string, value: DeviceInputValue) => void;
@@ -58,6 +64,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
     simulator: new Simulator(initial),
     version: 0,
     error: null,
+    viewMode: "2d",
 
     loadProject: (project) => set({ project, simulator: new Simulator(project), version: 0, error: null }),
     loadExample: (id) => {
@@ -65,6 +72,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       if (ex) get().loadProject(structuredClone(ex.project));
     },
     newProject: () => get().loadProject(emptyProject()),
+    setViewMode: (viewMode) => set({ viewMode }),
 
     run: () => {
       get().simulator.cpu.run();
@@ -79,6 +87,14 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       cpu.stop();
       cpu.resetRuntime();
       set((s) => ({ version: s.version + 1, error: null }));
+    },
+    resetPlant: () => {
+      get().simulator.resetPlant();
+      set((s) => ({ version: s.version + 1 }));
+    },
+    triggerPlantAction: (action) => {
+      get().simulator.plant?.triggerAction(action);
+      set((s) => ({ version: s.version + 1 }));
     },
     tick: (dtMs) => {
       const { simulator } = get();

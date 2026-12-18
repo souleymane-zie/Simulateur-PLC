@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+  background: #020617;
+}
+
+/* React Flow utilise light-dark() : on force le thème sombre quelle que soit la préférence OS. */
+.react-flow {
+  color-scheme: dark;
+}

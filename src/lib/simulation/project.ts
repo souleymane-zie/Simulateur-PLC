@@ -1,6 +1,7 @@
 import type { ModuleInstance } from "../hardware/addressing";
 import type { Program } from "../plc/program";
 import type { DeviceInstance } from "./devices";
+import type { Scene3dConfig } from "./plant/types";
 
 /** Un fil relie un appareil de terrain à une borne (adresse) d'un module. */
 export interface Wire {
@@ -18,7 +19,7 @@ export interface Position {
 /**
  * Projet complet, 100 % sérialisable en JSON.
  * C'est le format échangé entre l'éditeur, la simulation, les exemples,
- * la sauvegarde (localStorage / fichier) et, plus tard, la vue 3D.
+ * la sauvegarde (localStorage / fichier) et la vue 3D.
  */
 export interface Project {
   /** Version du schéma, à incrémenter en cas de changement incompatible. */
@@ -31,6 +32,8 @@ export interface Project {
   program: Program;
   /** Positions 2D des nœuds (modules et appareils) par identifiant. */
   layout: Record<string, Position>;
+  /** Configuration optionnelle d'une partie opérative 3D. */
+  scene3d?: Scene3dConfig;
 }
 
 export function emptyProject(): Project {

@@ -1,6 +1,7 @@
 import type { ModuleInstance } from "../hardware/addressing";
 import type { Program } from "../plc/program";
 import type { DeviceInstance } from "../simulation/devices";
+import type { Scene3dConfig } from "../simulation/plant/types";
 import type { Position, Project, Wire } from "../simulation/project";
 
 export interface ExampleDevice extends DeviceInstance {
@@ -16,6 +17,7 @@ export interface ExampleSpec {
   inputs: ExampleDevice[];
   outputs: ExampleDevice[];
   program: Program;
+  scene3d?: Scene3dConfig;
 }
 
 export interface Example {
@@ -28,7 +30,7 @@ export interface Example {
 const MODULE_SPACING = 250;
 const DEVICE_SPACING = 150;
 
-/** Construit un projet complet (câblage + disposition 2D) à partir d'une description compacte. */
+/** Construit un projet complet (câblage + disposition 2D + scène 3D optionnelle) à partir d'une description compacte. */
 export function buildExample(spec: ExampleSpec): Example {
   const modules: ModuleInstance[] = spec.modules.map((m) => ({
     ...m,
@@ -62,6 +64,7 @@ export function buildExample(spec: ExampleSpec): Example {
       wires,
       program: spec.program,
       layout,
+      ...(spec.scene3d ? { scene3d: spec.scene3d } : {}),
     },
   };
 }

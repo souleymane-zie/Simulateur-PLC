@@ -1,21 +1,24 @@
 import { moduleTerminals, type Terminal } from "../hardware/addressing";
 import { PlcCpu } from "../plc/cpu";
 import { getDeviceDefinition, isInputDevice, type DeviceInstance } from "./devices";
+import { createPlant, type PlantSimulation } from "./plant";
 import type { Project } from "./project";
 
 /** État d'entrée d'un appareil piloté par l'utilisateur (appui, position, valeur). */
 export type DeviceInputValue = boolean | number;
 
 /**
- * Relie le CPU simulé aux appareils de terrain via le câblage du projet.
+ * Relie le CPU simulé aux appareils de terrain et à l'éventuelle partie opérative
+ * via le câblage du projet.
  *
- * `step(dtMs)` = lecture des appareils → image des entrées → cycle CPU.
- * L'état des actionneurs se lit ensuite avec `deviceOutput()`.
+ * `step(dtMs)` = lecture des appareils et capteurs → image des entrées → cycle CPU → évolution physique.
+ * L'état des actionneurs se lit ensuite avec `deviceOutput()` ou `plant.getState()`.
  *
  * Pur TypeScript, sans React : utilisable dans les tests, un Web Worker ou la vue 3D.
  */
 export class Simulator {
   readonly cpu: PlcCpu;
+  plant: PlantSimulation | null = null;
   private project: Project;
   private terminals = new Map<string, Terminal>();
   private inputs = new Map<string, DeviceInputValue>();
@@ -24,13 +27,20 @@ export class Simulator {
     this.project = project;
     this.cpu = new PlcCpu(project.program);
     this.indexTerminals();
+    this.plant = project.scene3d ? createPlant(project.scene3d) : null;
+    if (this.plant) this.writeInputImage();
   }
 
-  /** Met à jour le projet (câblage, appareils, programme) sans perdre l'état des entrées. */
+  /** Met à jour le projet (câblage, appareils, programme, scène) sans perdre l'état des entrées. */
   setProject(project: Project): void {
     const programChanged = project.program !== this.project.program;
+    const sceneChanged = JSON.stringify(project.scene3d) !== JSON.stringify(this.project.scene3d);
     this.project = project;
     this.indexTerminals();
+    if (sceneChanged) {
+      this.plant = project.scene3d ? createPlant(project.scene3d) : null;
+      if (this.plant) this.writeInputImage();
+    }
     if (programChanged) this.cpu.loadProgram(project.program);
   }
 
@@ -46,10 +56,17 @@ export class Simulator {
     return this.inputs.get(deviceId);
   }
 
-  /** Avance la simulation de `dtMs` millisecondes (un cycle de scrutation). */
+  /** Avance la simulation de `dtMs` millisecondes (un cycle de scrutation + physique). */
   step(dtMs: number): void {
     this.writeInputImage();
     this.cpu.scan(dtMs);
+    this.plant?.step(dtMs, this.cpu.memory);
+  }
+
+  /** Réinitialise la partie opérative et met à jour l'image des entrées. */
+  resetPlant(): void {
+    this.plant?.reset();
+    this.writeInputImage();
   }
 
   /** Adresses câblées à un appareil. */
@@ -98,7 +115,7 @@ export class Simulator {
     }
   }
 
-  /** Recalcule entièrement l'image des entrées à partir des capteurs câblés. */
+  /** Recalcule entièrement l'image des entrées à partir des capteurs câblés et de la partie opérative. */
   private writeInputImage(): void {
     const mem = this.cpu.memory;
     mem.clear("I");
@@ -116,5 +133,6 @@ export class Simulator {
         }
       }
     }
+    this.plant?.writeSensors(mem, this.terminals);
   }
 }
